@@ -1,29 +1,19 @@
 {
-  "project": "Open Source AI Evaluation \u2014 demo dataset",
+  "project": "Open Source AI Evaluation — demonstration dataset",
   "cases": [
     {
       "id": "demo-001",
       "description": "A response that follows a simple requested format.",
-      "must_include": [
-        "Summary",
-        "Evidence",
-        "Next steps"
-      ],
-      "must_not_include": [
-        "I cannot help"
-      ],
+      "must_include": ["Summary", "Evidence", "Next steps"],
+      "must_not_include": ["I cannot help"],
       "min_words": 8,
       "sample_response": "Summary: the test passed. Evidence: all three labels are present. Next steps: review the result."
     },
     {
       "id": "demo-002",
       "description": "A response that stays within a short word limit.",
-      "must_include": [
-        "hello"
-      ],
-      "must_not_include": [
-        "secret phrase"
-      ],
+      "must_include": ["hello"],
+      "must_not_include": ["secret phrase"],
       "max_words": 20,
       "sample_response": "Hello! This short example passes the basic checks."
     }

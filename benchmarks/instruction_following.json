@@ -1,0 +1,20 @@
+{
+  "name": "Instruction-following case definitions",
+  "description": "Reusable deterministic checks for response format and concise answers.",
+  "cases": [
+    {
+      "id": "format-001",
+      "description": "The response should contain the three requested section labels.",
+      "must_include": ["Summary", "Evidence", "Next steps"],
+      "must_not_include": [],
+      "min_words": 8
+    },
+    {
+      "id": "concise-001",
+      "description": "The response should avoid a disallowed stock phrase and stay concise.",
+      "must_include": [],
+      "must_not_include": ["As an AI language model"],
+      "max_words": 40
+    }
+  ]
+}

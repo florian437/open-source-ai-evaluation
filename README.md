@@ -1,49 +1,73 @@
 # Open Source AI Evaluation
 
-A small, transparent toolkit for running repeatable checks on AI model outputs.
+A lightweight, transparent toolkit for running repeatable checks on AI model outputs.
 
-The project starts with deterministic checks that do not require an API key:
-- required phrases and keywords
-- forbidden phrases
-- basic response-length limits
-- structured, human-readable evaluation reports
+The project provides deterministic checks that run locally and do not require an API key:
 
-It also includes a human-review rubric for qualities that simple code cannot reliably judge, such as factual accuracy, reasoning quality, and safety.
+- Required phrases and prohibited phrases
+- Minimum and maximum response word counts
+- Per-check results and JSON reports
+- A human-review rubric for qualities that simple rules cannot judge reliably
 
 ## Quick start
 
 Requires Python 3.9 or newer.
 
+Install the project from the repository root:
+
 ```bash
-python -m src.evaluator examples/sample_responses.json --output report.json
+python -m pip install -e .
 ```
 
-The command prints a summary and writes a JSON report.
+Evaluate the included example responses:
 
-## Project structure
-
-```text
-src/evaluator/       Evaluation engine and command-line interface
-benchmarks/          Example evaluation cases
-examples/            Sample model outputs to evaluate
-docs/                Methodology and contribution guide
-tests/               Automated unit tests
+```bash
+ai-eval examples/sample_responses.json --output report.json
 ```
 
-## What this tool does — and does not do
+You can also run the command as a Python module:
 
-The automated checks are intentionally narrow. A required phrase being present does not prove that an answer is correct, and a phrase-based safety check cannot establish that an answer is safe. Use the human-review rubric for nuanced judgments and report automated results as signals, not definitive scores.
+```bash
+python -m evaluator examples/sample_responses.json
+```
 
-## Run tests
+## Run the tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
+The test suite also runs automatically on pushes and pull requests through GitHub Actions.
+
+## Project structure
+
+```text
+src/evaluator/              Evaluation engine and command-line interface
+benchmarks/                 Reusable evaluation case definitions
+examples/                   Example responses that can be evaluated
+docs/                       Methodology, review rubric and contribution guide
+tests/                      Automated unit tests
+.github/workflows/          Continuous integration
+pyproject.toml              Python project configuration
+```
+
+## Supported checks
+
+Each evaluation case can define:
+
+- `must_include`: phrases that must appear in the response
+- `must_not_include`: phrases that must not appear
+- `min_words`: minimum number of whitespace-separated words
+- `max_words`: maximum number of whitespace-separated words
+
+See [the example dataset](examples/sample_responses.json) for a runnable dataset and [the benchmark definitions](benchmarks/instruction_following.json) for reusable test cases.
+
+## Important limitations
+
+These checks are deliberately narrow. Finding a required phrase does not prove that a response is correct. A phrase-based check cannot determine whether a response is safe, fair, or well-reasoned. Scores represent only the configured mechanical checks.
+
+For factual accuracy, relevance, reasoning quality, safety, and uncertainty calibration, use the [human-review rubric](docs/review_rubric.md). Record evidence and reviewer notes rather than treating subjective ratings as objective measurements.
+
 ## Contributing
 
-See [docs/contributing.md](docs/contributing.md). Contributions should include a clear explanation, reproducible examples, and tests where appropriate.
-
-## License
-
-This project is released under the MIT License. See [LICENSE](LICENSE).
+See [CONTRIBUTING](docs/contributing.md) for how to report issues and propose changes.
