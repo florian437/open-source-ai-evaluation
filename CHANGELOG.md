@@ -3,8 +3,8 @@
 ## Unreleased
 
 - Added a static browser dashboard for overall, category, and per-case inspection.
-- Added a GitHub Pages deployment workflow and generated synthetic demo report.
-- Documented how to create and open JSON reports in the dashboard.
+- Added a synthetic demo report that can be loaded directly in the dashboard.
+- Documented free GitHub Pages setup and dashboard usage.
 
 ## 0.2.0
 

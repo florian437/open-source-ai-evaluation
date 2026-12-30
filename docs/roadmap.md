@@ -8,7 +8,7 @@ This roadmap describes possible project direction. Items are plans, not complete
 - Offline comparison of saved responses from multiple model labels
 - JSON, Markdown, and CSV reports
 - Static browser dashboard with report upload, filters, and case inspection
-- Public demo deployment through GitHub Pages
+- GitHub Pages-ready website source in the docs folder
 - Automated unit tests through GitHub Actions
 - Dataset, methodology, dashboard, and limitation documentation
 

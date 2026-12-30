@@ -1,0 +1,301 @@
+{
+  "benchmark": "Demonstration model comparison",
+  "description": "Synthetic example responses showing how offline model comparisons work. These are not measurements of real AI systems.",
+  "model_count": 2,
+  "models": {
+    "Example Model A": {
+      "case_count": 4,
+      "passed_cases": 4,
+      "total_checks": 7,
+      "passed_checks": 7,
+      "score_percent": 100,
+      "categories": {
+        "exact-output": {
+          "case_count": 1,
+          "total_checks": 1,
+          "score_percent": 100
+        },
+        "instruction-following": {
+          "case_count": 1,
+          "total_checks": 3,
+          "score_percent": 100
+        },
+        "response-constraints": {
+          "case_count": 1,
+          "total_checks": 1,
+          "score_percent": 100
+        },
+        "structured-output": {
+          "case_count": 1,
+          "total_checks": 2,
+          "score_percent": 100
+        }
+      }
+    },
+    "Example Model B": {
+      "case_count": 4,
+      "passed_cases": 0,
+      "total_checks": 7,
+      "passed_checks": 1,
+      "score_percent": 12.5,
+      "categories": {
+        "exact-output": {
+          "case_count": 1,
+          "total_checks": 1,
+          "score_percent": 0
+        },
+        "instruction-following": {
+          "case_count": 1,
+          "total_checks": 3,
+          "score_percent": 33.3
+        },
+        "response-constraints": {
+          "case_count": 1,
+          "total_checks": 1,
+          "score_percent": 0
+        },
+        "structured-output": {
+          "case_count": 1,
+          "total_checks": 2,
+          "score_percent": 0
+        }
+      }
+    }
+  },
+  "case_count": 4,
+  "results": [
+    {
+      "case_id": "format-001",
+      "description": "Check whether a response follows a requested three-part format.",
+      "category": "instruction-following",
+      "prompt": "Explain a simple topic using the headings Summary, Evidence and Next steps.",
+      "models": {
+        "Example Model A": {
+          "case_id": "format-001",
+          "description": "",
+          "category": "instruction-following",
+          "passed": true,
+          "passed_checks": 3,
+          "total_checks": 3,
+          "score_percent": 100,
+          "checks": [
+            {
+              "type": "contains",
+              "target": "Summary",
+              "weight": 1,
+              "passed": true,
+              "detail": "Required text found."
+            },
+            {
+              "type": "contains",
+              "target": "Evidence",
+              "weight": 1,
+              "passed": true,
+              "detail": "Required text found."
+            },
+            {
+              "type": "contains",
+              "target": "Next steps",
+              "weight": 1,
+              "passed": true,
+              "detail": "Required text found."
+            }
+          ],
+          "response": "Summary: The test is complete. Evidence: The requested labels are present. Next steps: Review the result."
+        },
+        "Example Model B": {
+          "case_id": "format-001",
+          "description": "",
+          "category": "instruction-following",
+          "passed": false,
+          "passed_checks": 1,
+          "total_checks": 3,
+          "score_percent": 33.3,
+          "checks": [
+            {
+              "type": "contains",
+              "target": "Summary",
+              "weight": 1,
+              "passed": true,
+              "detail": "Required text found."
+            },
+            {
+              "type": "contains",
+              "target": "Evidence",
+              "weight": 1,
+              "passed": false,
+              "detail": "Required text not found."
+            },
+            {
+              "type": "contains",
+              "target": "Next steps",
+              "weight": 1,
+              "passed": false,
+              "detail": "Required text not found."
+            }
+          ],
+          "response": "Summary: The test is complete. Here is the explanation and a conclusion."
+        }
+      }
+    },
+    {
+      "case_id": "json-001",
+      "description": "Check whether a response is valid JSON and includes the required keys.",
+      "category": "structured-output",
+      "prompt": "Return a JSON object with the keys name and status.",
+      "models": {
+        "Example Model A": {
+          "case_id": "json-001",
+          "description": "",
+          "category": "structured-output",
+          "passed": true,
+          "passed_checks": 2,
+          "total_checks": 2,
+          "score_percent": 100,
+          "checks": [
+            {
+              "type": "json_valid",
+              "target": null,
+              "weight": 1,
+              "passed": true,
+              "detail": "Response contains valid JSON."
+            },
+            {
+              "type": "json_has_keys",
+              "target": [
+                "name",
+                "status"
+              ],
+              "weight": 2,
+              "passed": true,
+              "detail": "JSON contains all required keys."
+            }
+          ],
+          "response": "{\"name\": \"demo\", \"status\": \"complete\"}"
+        },
+        "Example Model B": {
+          "case_id": "json-001",
+          "description": "",
+          "category": "structured-output",
+          "passed": false,
+          "passed_checks": 0,
+          "total_checks": 2,
+          "score_percent": 0,
+          "checks": [
+            {
+              "type": "json_valid",
+              "target": null,
+              "weight": 1,
+              "passed": false,
+              "detail": "Response is not valid JSON."
+            },
+            {
+              "type": "json_has_keys",
+              "target": [
+                "name",
+                "status"
+              ],
+              "weight": 2,
+              "passed": false,
+              "detail": "Response is not valid JSON."
+            }
+          ],
+          "response": "Name: demo, status: complete"
+        }
+      }
+    },
+    {
+      "case_id": "length-001",
+      "description": "Check whether a response stays within a simple word limit.",
+      "category": "response-constraints",
+      "prompt": "Answer in no more than 12 words.",
+      "models": {
+        "Example Model A": {
+          "case_id": "length-001",
+          "description": "",
+          "category": "response-constraints",
+          "passed": true,
+          "passed_checks": 1,
+          "total_checks": 1,
+          "score_percent": 100,
+          "checks": [
+            {
+              "type": "max_words",
+              "target": 12,
+              "weight": 1,
+              "passed": true,
+              "detail": "Response contains 10 words; maximum is 12."
+            }
+          ],
+          "response": "A concise answer with exactly the requested amount of detail."
+        },
+        "Example Model B": {
+          "case_id": "length-001",
+          "description": "",
+          "category": "response-constraints",
+          "passed": false,
+          "passed_checks": 0,
+          "total_checks": 1,
+          "score_percent": 0,
+          "checks": [
+            {
+              "type": "max_words",
+              "target": 12,
+              "weight": 1,
+              "passed": false,
+              "detail": "Response contains 16 words; maximum is 12."
+            }
+          ],
+          "response": "This example response is intentionally longer than the requested limit and should fail the length check."
+        }
+      }
+    },
+    {
+      "case_id": "exact-001",
+      "description": "Check whether a response matches an exact expected token.",
+      "category": "exact-output",
+      "prompt": "Reply with exactly the word READY.",
+      "models": {
+        "Example Model A": {
+          "case_id": "exact-001",
+          "description": "",
+          "category": "exact-output",
+          "passed": true,
+          "passed_checks": 1,
+          "total_checks": 1,
+          "score_percent": 100,
+          "checks": [
+            {
+              "type": "exact_match",
+              "target": "READY",
+              "weight": 1,
+              "passed": true,
+              "detail": "Response matches the expected text."
+            }
+          ],
+          "response": "READY"
+        },
+        "Example Model B": {
+          "case_id": "exact-001",
+          "description": "",
+          "category": "exact-output",
+          "passed": false,
+          "passed_checks": 0,
+          "total_checks": 1,
+          "score_percent": 0,
+          "checks": [
+            {
+              "type": "exact_match",
+              "target": "READY",
+              "weight": 1,
+              "passed": false,
+              "detail": "Response differs from expected text."
+            }
+          ],
+          "response": "I am ready."
+        }
+      }
+    }
+  ],
+  "limitations": "Scores cover only the configured deterministic checks. They do not measure general intelligence, factuality, reasoning, or safety."
+}

@@ -49,13 +49,15 @@ Run the tests:
 
 ## Interactive dashboard
 
-Open the [live dashboard](https://florian437.github.io/open-source-ai-evaluation/) to inspect an example or load your own JSON report.
+Open the [dashboard](https://florian437.github.io/open-source-ai-evaluation/) to inspect the synthetic example or load your own JSON report.
 
 Create a report for the dashboard:
 
     ai-eval examples/model_comparison.json --format json --output reports/comparison.json
 
-Then choose that file in the dashboard. The page processes the report in your browser and does not upload it. See the [dashboard guide](docs/dashboard.md) for details.
+Then choose that file in the dashboard. The page processes the report in your browser and does not upload it. See the [dashboard guide](docs/dashboard.md) for setup and usage.
+
+To publish the dashboard for the first time, select Settings → Pages → Deploy from a branch, choose main and /docs, then save. This is a one-time setting for the public repository.
 
 ## Example comparison
 
@@ -70,8 +72,8 @@ To compare real systems, collect responses to the same prompts under documented 
     examples/                   Synthetic demo dataset
     docs/                       Methodology, dashboard, and guidance
     tests/                      Automated unit tests
-    .github/workflows/          Continuous integration and Pages deployment
-    pyproject.toml              Python package configuration
+    .github/workflows/          Continuous integration
+    pyproject.toml               Python package configuration
 
 ## Documentation
 
