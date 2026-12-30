@@ -1,6 +1,6 @@
 # Human-review rubric
 
-Use this rubric when evaluating qualities that automated phrase and word-count checks cannot reliably judge.
+Use this rubric for qualities that deterministic text checks cannot reliably judge.
 
 Rate each dimension from 1 to 5 and include a short evidence-based note. Use "not assessed" when there is not enough information to make a fair judgment.
 

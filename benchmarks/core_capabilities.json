@@ -1,0 +1,43 @@
+{
+  "name": "Core capability check templates",
+  "description": "Reusable examples of transparent deterministic checks. Add real model responses before running an evaluation.",
+  "cases": [
+    {
+      "id": "instruction-following",
+      "category": "instruction-following",
+      "description": "Verify that all requested sections are present.",
+      "prompt": "Use the headings Summary, Evidence and Next steps.",
+      "checks": [
+        {"type": "contains", "value": "Summary"},
+        {"type": "contains", "value": "Evidence"},
+        {"type": "contains", "value": "Next steps"}
+      ],
+      "responses": {
+        "Replace with model name": "Replace with the model's actual response"
+      }
+    },
+    {
+      "id": "structured-json",
+      "category": "structured-output",
+      "description": "Verify JSON syntax and required keys.",
+      "prompt": "Return a JSON object with keys answer and confidence.",
+      "checks": [
+        {"type": "json_valid"},
+        {"type": "json_has_keys", "value": ["answer", "confidence"]}
+      ],
+      "responses": {
+        "Replace with model name": "Replace with the model's actual response"
+      }
+    },
+    {
+      "id": "concise-response",
+      "category": "response-constraints",
+      "description": "Verify a maximum word count.",
+      "prompt": "Explain the concept in no more than 30 words.",
+      "checks": [{"type": "max_words", "value": 30}],
+      "responses": {
+        "Replace with model name": "Replace with the model's actual response"
+      }
+    }
+  ]
+}

@@ -1,73 +1,92 @@
 # Open Source AI Evaluation
 
-A lightweight, transparent toolkit for running repeatable checks on AI model outputs.
+[![Tests](https://github.com/florian437/open-source-ai-evaluation/actions/workflows/tests.yml/badge.svg)](https://github.com/florian437/open-source-ai-evaluation/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
 
-The project provides deterministic checks that run locally and do not require an API key:
+A lightweight, transparent toolkit for evaluating and comparing saved AI model responses with repeatable benchmark checks.
 
-- Required phrases and prohibited phrases
-- Minimum and maximum response word counts
-- Per-check results and JSON reports
-- A human-review rubric for qualities that simple rules cannot judge reliably
+## Why this project?
+
+AI model comparisons are useful only when the tests are clear and repeatable. This project helps developers apply the same checks to responses from multiple models, inspect failures, and export reports.
+
+The evaluator works locally and does not require an API key. It compares response text that you provide; it does not contact model providers.
+
+## Features
+
+- Compare saved responses from multiple model labels in one dataset.
+- Check phrase inclusion and exclusion, exact matches, prefixes, and suffixes.
+- Validate JSON responses and required JSON keys.
+- Enforce minimum and maximum word counts.
+- Apply optional weights to individual checks.
+- Export results as JSON, Markdown, or CSV.
+- Run automated tests with GitHub Actions.
 
 ## Quick start
 
 Requires Python 3.9 or newer.
 
-Install the project from the repository root:
+Install from the repository root:
 
 ```bash
 python -m pip install -e .
 ```
 
-Evaluate the included example responses:
+Run the included demonstration:
 
 ```bash
-ai-eval examples/sample_responses.json --output report.json
+ai-eval examples/model_comparison.json
 ```
 
-You can also run the command as a Python module:
+Create a Markdown report:
 
 ```bash
-python -m evaluator examples/sample_responses.json
+ai-eval examples/model_comparison.json --format markdown --output reports/comparison.md
 ```
 
-## Run the tests
+Export results as CSV:
+
+```bash
+ai-eval examples/model_comparison.json --format csv --output reports/comparison.csv
+```
+
+Run the tests:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-The test suite also runs automatically on pushes and pull requests through GitHub Actions.
+## Example comparison
+
+The repository includes [a synthetic comparison dataset](examples/model_comparison.json). Its example responses are invented to demonstrate the report format. They are not results from real AI models and must not be presented as such.
+
+To compare real systems, collect responses to the same prompts under documented settings, add them to the dataset, and run the evaluator.
 
 ## Project structure
 
 ```text
-src/evaluator/              Evaluation engine and command-line interface
-benchmarks/                 Reusable evaluation case definitions
-examples/                   Example responses that can be evaluated
-docs/                       Methodology, review rubric and contribution guide
+src/evaluator/              Evaluation engine, reports, and CLI
+benchmarks/                 Reusable benchmark templates
+examples/                   Synthetic demo dataset
+docs/                       Methodology, dataset format, and guidance
 tests/                      Automated unit tests
 .github/workflows/          Continuous integration
-pyproject.toml              Python project configuration
+pyproject.toml              Python package configuration
 ```
 
-## Supported checks
+## Documentation
 
-Each evaluation case can define:
-
-- `must_include`: phrases that must appear in the response
-- `must_not_include`: phrases that must not appear
-- `min_words`: minimum number of whitespace-separated words
-- `max_words`: maximum number of whitespace-separated words
-
-See [the example dataset](examples/sample_responses.json) for a runnable dataset and [the benchmark definitions](benchmarks/instruction_following.json) for reusable test cases.
+- [Dataset format](docs/dataset-format.md)
+- [Methodology](docs/methodology.md)
+- [Human-review rubric](docs/review_rubric.md)
+- [Limitations](docs/limitations.md)
+- [Contribution guide](docs/contributing.md)
+- [Roadmap](docs/roadmap.md)
 
 ## Important limitations
 
-These checks are deliberately narrow. Finding a required phrase does not prove that a response is correct. A phrase-based check cannot determine whether a response is safe, fair, or well-reasoned. Scores represent only the configured mechanical checks.
-
-For factual accuracy, relevance, reasoning quality, safety, and uncertainty calibration, use the [human-review rubric](docs/review_rubric.md). Record evidence and reviewer notes rather than treating subjective ratings as objective measurements.
+The score measures only the configured checks. Phrase matching does not understand meaning, and valid JSON does not prove factual correctness. This tool does not independently evaluate intelligence, factuality, reasoning, bias, or safety. Read the [limitations](docs/limitations.md) before interpreting results.
 
 ## Contributing
 
-See [CONTRIBUTING](docs/contributing.md) for how to report issues and propose changes.
+Issues and pull requests are welcome. Please include reproducible examples and tests. See [the contribution guide](docs/contributing.md).

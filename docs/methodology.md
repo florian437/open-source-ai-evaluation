@@ -1,28 +1,23 @@
 # Methodology
 
-## 1. Deterministic checks
+## What is measured
 
-The evaluator currently supports four rule types:
+This project currently measures compliance with explicit, deterministic test rules. Supported checks include phrase presence or absence, exact text matching, prefix and suffix matching, word-count limits, JSON validity, and required JSON keys.
 
-- `must_include`: the response must contain each listed phrase.
-- `must_not_include`: the response must not contain any listed phrase.
-- `min_words`: the response must contain at least this many whitespace-separated words.
-- `max_words`: the response must contain no more than this many whitespace-separated words.
+Each check can have a positive weight. A score is the sum of weights for passed checks divided by the sum of all configured check weights.
 
-Phrase matching ignores case and collapses repeated whitespace. It does not perform semantic matching.
+## Comparing models
 
-## 2. Human review
+The evaluator compares saved response text associated with user-defined model labels. It does not call model providers or verify which model produced a response. Use the same prompts, settings, and test conditions when collecting outputs for a fair comparison.
 
-Some qualities cannot be reliably assessed with simple string rules. Reviewers should separately assess factual accuracy, relevance, reasoning quality, safety, and uncertainty calibration. See [the review rubric](review_rubric.md).
+## Human review
 
-## 3. Scores
+Factual accuracy, relevance, reasoning quality, safety, and calibration need more than string matching. Use the [human-review rubric](review_rubric.md), record evidence, and keep human ratings separate from deterministic scores unless the combined method is explicitly documented.
 
-A case score is the percentage of its configured checks that passed. The dataset score is the percentage of all configured checks that passed across all cases.
+## Reproducibility
 
-Cases with no configured checks have no percentage score. The aggregate score is also `null` when the dataset contains no checks.
+A useful benchmark should publish its prompts, expected checks, response collection method, model/version labels, date, and known limitations. Avoid changing benchmark rules after seeing results without recording the change.
 
-## 4. Limitations
+## Interpretation
 
-These scores are narrow measurements of explicit rules. A phrase being present does not prove that a claim is true. A phrase being absent does not prove that an answer is safe or appropriate. Publish the exact test cases and limitations alongside any results.
-
-The benchmark JSON files contain reusable case definitions. To run them, provide a `sample_response` string for each case in an evaluation dataset.
+A high score means that a response passed more of the checks that were written. It does not prove that the answer is correct, useful, unbiased, safe, or generally intelligent. Benchmark design strongly affects results.

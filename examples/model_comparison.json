@@ -1,0 +1,59 @@
+{
+  "name": "Demonstration model comparison",
+  "description": "Synthetic example responses showing how offline model comparisons work. These are not measurements of real AI systems.",
+  "cases": [
+    {
+      "id": "format-001",
+      "category": "instruction-following",
+      "description": "Check whether a response follows a requested three-part format.",
+      "prompt": "Explain a simple topic using the headings Summary, Evidence and Next steps.",
+      "checks": [
+        {"type": "contains", "value": "Summary", "weight": 1},
+        {"type": "contains", "value": "Evidence", "weight": 1},
+        {"type": "contains", "value": "Next steps", "weight": 1}
+      ],
+      "responses": {
+        "Example Model A": "Summary: The test is complete. Evidence: The requested labels are present. Next steps: Review the result.",
+        "Example Model B": "Summary: The test is complete. Here is the explanation and a conclusion."
+      }
+    },
+    {
+      "id": "json-001",
+      "category": "structured-output",
+      "description": "Check whether a response is valid JSON and includes the required keys.",
+      "prompt": "Return a JSON object with the keys name and status.",
+      "checks": [
+        {"type": "json_valid", "weight": 1},
+        {"type": "json_has_keys", "value": ["name", "status"], "weight": 2}
+      ],
+      "responses": {
+        "Example Model A": "{\"name\": \"demo\", \"status\": \"complete\"}",
+        "Example Model B": "Name: demo, status: complete"
+      }
+    },
+    {
+      "id": "length-001",
+      "category": "response-constraints",
+      "description": "Check whether a response stays within a simple word limit.",
+      "prompt": "Answer in no more than 12 words.",
+      "checks": [{"type": "max_words", "value": 12}],
+      "responses": {
+        "Example Model A": "A concise answer with exactly the requested amount of detail.",
+        "Example Model B": "This example response is intentionally longer than the requested limit and should fail the length check."
+      }
+    },
+    {
+      "id": "exact-001",
+      "category": "exact-output",
+      "description": "Check whether a response matches an exact expected token.",
+      "prompt": "Reply with exactly the word READY.",
+      "checks": [
+        {"type": "exact_match", "value": "READY", "case_sensitive": true}
+      ],
+      "responses": {
+        "Example Model A": "READY",
+        "Example Model B": "I am ready."
+      }
+    }
+  ]
+}
