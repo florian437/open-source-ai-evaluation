@@ -20,6 +20,7 @@ The evaluator works locally and does not require an API key. It compares respons
 - Enforce minimum and maximum word counts.
 - Apply optional weights to individual checks.
 - Export results as JSON, Markdown, or CSV.
+- Explore reports in a free, static browser dashboard.
 - Run automated tests with GitHub Actions.
 
 ## Quick start
@@ -28,33 +29,33 @@ Requires Python 3.9 or newer.
 
 Install from the repository root:
 
-```bash
-python -m pip install -e .
-```
+    python -m pip install -e .
 
 Run the included demonstration:
 
-```bash
-ai-eval examples/model_comparison.json
-```
+    ai-eval examples/model_comparison.json
 
 Create a Markdown report:
 
-```bash
-ai-eval examples/model_comparison.json --format markdown --output reports/comparison.md
-```
+    ai-eval examples/model_comparison.json --format markdown --output reports/comparison.md
 
 Export results as CSV:
 
-```bash
-ai-eval examples/model_comparison.json --format csv --output reports/comparison.csv
-```
+    ai-eval examples/model_comparison.json --format csv --output reports/comparison.csv
 
 Run the tests:
 
-```bash
-python -m unittest discover -s tests -v
-```
+    python -m unittest discover -s tests -v
+
+## Interactive dashboard
+
+Open the [live dashboard](https://florian437.github.io/open-source-ai-evaluation/) to inspect an example or load your own JSON report.
+
+Create a report for the dashboard:
+
+    ai-eval examples/model_comparison.json --format json --output reports/comparison.json
+
+Then choose that file in the dashboard. The page processes the report in your browser and does not upload it. See the [dashboard guide](docs/dashboard.md) for details.
 
 ## Example comparison
 
@@ -64,15 +65,13 @@ To compare real systems, collect responses to the same prompts under documented 
 
 ## Project structure
 
-```text
-src/evaluator/              Evaluation engine, reports, and CLI
-benchmarks/                 Reusable benchmark templates
-examples/                   Synthetic demo dataset
-docs/                       Methodology, dataset format, and guidance
-tests/                      Automated unit tests
-.github/workflows/          Continuous integration
-pyproject.toml              Python package configuration
-```
+    src/evaluator/              Evaluation engine, reports, and CLI
+    benchmarks/                 Reusable benchmark templates
+    examples/                   Synthetic demo dataset
+    docs/                       Methodology, dashboard, and guidance
+    tests/                      Automated unit tests
+    .github/workflows/          Continuous integration and Pages deployment
+    pyproject.toml              Python package configuration
 
 ## Documentation
 
@@ -80,6 +79,7 @@ pyproject.toml              Python package configuration
 - [Methodology](docs/methodology.md)
 - [Human-review rubric](docs/review_rubric.md)
 - [Limitations](docs/limitations.md)
+- [Dashboard guide](docs/dashboard.md)
 - [Contribution guide](docs/contributing.md)
 - [Roadmap](docs/roadmap.md)
 

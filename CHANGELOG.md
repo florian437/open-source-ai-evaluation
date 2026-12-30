@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added a static browser dashboard for overall, category, and per-case inspection.
+- Added a GitHub Pages deployment workflow and generated synthetic demo report.
+- Documented how to create and open JSON reports in the dashboard.
+
 ## 0.2.0
 
 - Added offline comparison of responses from multiple model labels.

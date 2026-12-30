@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <meta name="description" content="An open, offline-first dashboard for inspecting repeatable AI response evaluation results.">
+  <title>Open Source AI Evaluation — Dashboard</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c111b;
+      --panel: #151d2b;
+      --panel-soft: #1a2434;
+      --line: #2a374b;
+      --text: #edf3fc;
+      --muted: #9eacc0;
+      --accent: #73a7ff;
+      --accent-2: #a48bfa;
+      --good: #56d6a0;
+      --bad: #ff7e88;
+      --warning: #f3c878;
+      --radius: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(900px 500px at 85% -10%, rgba(87, 118, 206, .19), transparent 60%),
+        radial-gradient(700px 420px at -10% 12%, rgba(132, 95, 220, .12), transparent 58%),
+        var(--bg);
+    }
+    a { color: #a9c8ff; }
+    button, input, select { font: inherit; }
+    .wrap { width: min(1180px, calc(100% - 36px)); margin: 0 auto; }
+    header { padding: 34px 0 24px; }
+    .topline { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+    .mark {
+      width:42px; height:42px; border-radius:14px; display:grid; place-items:center;
+      color:#fff; font-weight:800; letter-spacing:-1px;
+      background:linear-gradient(140deg,#659fff,#9b7cf2);
+      box-shadow:0 10px 28px rgba(104,135,238,.25);
+    }
+    .brand-name { font-size:14px; font-weight:750; letter-spacing:.02em; }
+    .brand-sub { color:var(--muted); font-size:12px; margin-top:3px; }
+    .github-link { font-size:13px; text-decoration:none; color:#c7d7f0; border:1px solid var(--line); padding:9px 13px; border-radius:999px; }
+    .github-link:hover { border-color:#6e91c7; background:#1b2638; }
+    .hero { padding:50px 0 28px; max-width:790px; }
+    .eyebrow { color:#9cbaff; font-size:11px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    h1 { margin:13px 0 14px; font-size:clamp(34px,6vw,58px); line-height:1.04; letter-spacing:-.045em; }
+    .hero p { color:#b5c2d5; font-size:16px; line-height:1.7; max-width:680px; margin:0; }
+    .pills { display:flex; gap:8px; flex-wrap:wrap; margin-top:20px; }
+    .pill { font-size:11px; color:#c9d7e9; border:1px solid #30415b; background:rgba(27,39,58,.65); padding:7px 10px; border-radius:999px; }
+    .loader {
+      margin:20px 0 30px; border:1px solid #34445d; border-radius:var(--radius);
+      padding:18px; background:linear-gradient(145deg,rgba(28,42,63,.9),rgba(21,29,43,.9));
+      display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap;
+    }
+    .loader-copy strong { display:block; font-size:15px; }
+    .loader-copy span { display:block; color:var(--muted); font-size:12px; margin-top:5px; line-height:1.5; }
+    .actions { display:flex; gap:9px; flex-wrap:wrap; }
+    .btn {
+      border:1px solid #405573; border-radius:11px; padding:10px 14px; cursor:pointer;
+      color:#eaf2ff; background:#24344b; font-weight:700; font-size:13px;
+      transition:transform .15s ease, background .15s ease, border-color .15s ease;
+    }
+    .btn:hover { transform:translateY(-1px); background:#304563; border-color:#6c91c5; }
+    .btn.primary { color:#0d1728; background:#a7c7ff; border-color:#a7c7ff; }
+    .btn.primary:hover { background:#c1d8ff; }
+    .btn:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline:2px solid #9fc2ff; outline-offset:3px; }
+    .status { min-height:19px; margin:0 2px 14px; color:var(--muted); font-size:12px; }
+    .status.error { color:var(--bad); }
+    .status.success { color:var(--good); }
+    .panel {
+      background:linear-gradient(150deg,rgba(23,33,49,.96),rgba(17,25,38,.96));
+      border:1px solid var(--line); border-radius:var(--radius); padding:21px;
+      box-shadow:0 16px 45px rgba(0,0,0,.13);
+    }
+    .panel-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:17px; }
+    .panel h2 { font-size:16px; margin:0; letter-spacing:-.015em; }
+    .panel-note { color:var(--muted); font-size:12px; margin-top:5px; line-height:1.5; }
+    .summary-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin:18px 0; }
+    .metric { padding:18px; border:1px solid var(--line); border-radius:15px; background:rgba(25,36,53,.75); }
+    .metric-label { color:var(--muted); font-size:12px; }
+    .metric-value { font-size:29px; font-weight:800; letter-spacing:-.04em; margin-top:8px; }
+    .metric-foot { color:#8191a8; font-size:11px; margin-top:5px; }
+    .grid-two { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:16px 0; }
+    .score-row { display:grid; grid-template-columns:minmax(105px, 150px) 1fr 56px; gap:12px; align-items:center; margin:16px 0; }
+    .score-name { overflow-wrap:anywhere; color:#dce7f7; font-size:13px; font-weight:650; }
+    .track { height:11px; border-radius:99px; overflow:hidden; background:#273449; }
+    .fill { height:100%; min-width:0; border-radius:99px; background:linear-gradient(90deg,#6e9eff,#aa8af6); }
+    .score-value { text-align:right; font-size:13px; font-variant-numeric:tabular-nums; color:#dce7f7; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; font-size:12px; min-width:380px; }
+    th { text-align:left; color:#8fa1ba; font-size:10px; text-transform:uppercase; letter-spacing:.1em; font-weight:750; padding:10px 8px; }
+    td { padding:12px 8px; border-top:1px solid #29364a; color:#d7e1ef; }
+    td.numeric { font-variant-numeric:tabular-nums; }
+    .filters { display:flex; gap:9px; flex-wrap:wrap; margin:13px 0 16px; }
+    .filters input, .filters select {
+      color:var(--text); background:#111a28; border:1px solid #35445a; border-radius:10px;
+      padding:10px 12px; min-height:39px; font-size:12px;
+    }
+    .filters input { flex:1 1 220px; }
+    .filters select { flex:0 0 auto; }
+    .case-list { display:grid; gap:10px; }
+    .case-card { border:1px solid #2b3a50; border-radius:14px; overflow:hidden; background:rgba(18,27,41,.78); }
+    .case-toggle {
+      display:flex; width:100%; align-items:center; justify-content:space-between; gap:14px;
+      color:var(--text); background:transparent; border:0; padding:15px 16px; text-align:left; cursor:pointer;
+    }
+    .case-toggle:hover { background:rgba(44,61,86,.32); }
+    .case-title { font-size:13px; font-weight:750; overflow-wrap:anywhere; }
+    .case-meta { color:var(--muted); font-size:11px; margin-top:4px; }
+    .case-indicator { color:#a9c7ff; font-size:19px; flex:0 0 auto; }
+    .case-body { display:none; border-top:1px solid #2b3a50; padding:15px 16px 17px; }
+    .case-body.open { display:block; }
+    .prompt { color:#c4d2e6; border-left:2px solid #6f9eea; padding:7px 11px; margin:0 0 14px; font-size:12px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .model-detail { padding:13px 0; border-top:1px solid #273449; }
+    .model-detail:first-of-type { border-top:0; }
+    .model-detail h3 { font-size:12px; margin:0 0 10px; }
+    .check-row { display:flex; align-items:flex-start; gap:9px; font-size:11px; line-height:1.55; margin:7px 0; color:#b9c7da; }
+    .check-tag { flex:0 0 43px; font-size:9px; letter-spacing:.05em; font-weight:850; padding:3px 5px; text-align:center; border-radius:5px; }
+    .check-tag.pass { color:#8fe2bc; background:rgba(53,150,108,.17); }
+    .check-tag.fail { color:#ff9ba2; background:rgba(205,72,83,.16); }
+    .response { margin:10px 0 0; background:#101826; border:1px solid #273449; border-radius:9px; padding:10px; color:#91a2ba; font:11px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; max-height:190px; overflow:auto; }
+    .empty { color:var(--muted); font-size:13px; padding:30px 15px; text-align:center; border:1px dashed #35445a; border-radius:13px; line-height:1.6; }
+    .hidden { display:none !important; }
+    footer { padding:28px 0 42px; color:#7f8ea5; font-size:11px; line-height:1.7; }
+    footer p { margin:5px 0; }
+    footer a { color:#a9c8ff; text-decoration:none; }
+    @media (max-width:760px) {
+      .hero { padding-top:34px; }
+      .grid-two { grid-template-columns:1fr; }
+      .summary-grid { grid-template-columns:1fr 1fr; }
+      .summary-grid .metric:last-child { grid-column:1 / -1; }
+    }
+    @media (max-width:480px) {
+      .wrap { width:min(100% - 24px, 1180px); }
+      header { padding-top:20px; }
+      .hero p { font-size:14px; }
+      .loader { padding:15px; }
+      .actions { width:100%; }
+      .actions .btn { flex:1; }
+      .panel { padding:16px; }
+      .summary-grid { gap:8px; }
+      .metric { padding:13px; }
+      .metric-value { font-size:24px; }
+      .score-row { grid-template-columns:90px 1fr 45px; gap:8px; }
+      .github-link { font-size:11px; padding:8px 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior:auto !important; transition:none !important; } }
+  </style>
+</head>
+<body>
+  <header class="wrap">
+    <div class="topline">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">OE</div>
+        <div>
+          <div class="brand-name">OPEN SOURCE AI EVALUATION</div>
+          <div class="brand-sub">Transparent tests. Understandable results.</div>
+        </div>
+      </div>
+      <a class="github-link" href="https://github.com/florian437/open-source-ai-evaluation" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a>
+    </div>
+    <section class="hero">
+      <div class="eyebrow">Interactive report dashboard</div>
+      <h1>See what your tests<br>actually measure.</h1>
+      <p>Explore saved AI response evaluations, compare model labels, inspect categories and find failed checks. No account, API key or external chart library required.</p>
+      <div class="pills">
+        <span class="pill">100% static dashboard</span>
+        <span class="pill">No paid API</span>
+        <span class="pill">Your report stays in your browser</span>
+      </div>
+    </section>
+  </header>
+
+  <main class="wrap">
+    <section class="loader" aria-label="Load an evaluation report">
+      <div class="loader-copy">
+        <strong>Start with a report</strong>
+        <span>Load the synthetic demo or choose a JSON report created by the evaluator.</span>
+      </div>
+      <div class="actions">
+        <button class="btn" id="demoButton" type="button">Load demo report</button>
+        <button class="btn primary" id="fileButton" type="button">Open JSON report</button>
+        <input id="fileInput" type="file" accept=".json,application/json" hidden>
+      </div>
+    </section>
+    <div id="status" class="status" role="status" aria-live="polite">No report loaded yet.</div>
+
+    <section id="dashboard" class="hidden" aria-live="polite">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="reportTitle">Evaluation summary</h2>
+            <div class="panel-note" id="reportDescription"></div>
+          </div>
+          <span class="pill" id="caseCountPill"></span>
+        </div>
+        <div class="summary-grid">
+          <div class="metric">
+            <div class="metric-label">Model labels</div>
+            <div class="metric-value" id="modelCount">—</div>
+            <div class="metric-foot">Names supplied by the dataset</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Benchmark cases</div>
+            <div class="metric-value" id="caseCount">—</div>
+            <div class="metric-foot">Cases included in this report</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Checks passed</div>
+            <div class="metric-value" id="checksPassed">—</div>
+            <div class="metric-foot" id="checksFoot">Across all supplied model responses</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-two">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Overall comparison</h2>
+              <div class="panel-note">Weighted pass rate for the configured checks.</div>
+            </div>
+          </div>
+          <div id="overallChart"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Category comparison</h2>
+              <div class="panel-note">Scores are calculated separately for each category.</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="categoryTable">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Test case details</h2>
+            <div class="panel-note">Open a case to inspect each model's checks and response text.</div>
+          </div>
+        </div>
+        <div class="filters">
+          <input id="searchInput" type="search" placeholder="Search cases, prompts or descriptions" aria-label="Search cases">
+          <select id="categoryFilter" aria-label="Filter by category"><option value="">All categories</option></select>
+          <select id="statusFilter" aria-label="Filter by result">
+            <option value="all">All results</option>
+            <option value="failed">Has failed checks</option>
+            <option value="passed">All supplied checks passed</option>
+          </select>
+        </div>
+        <div id="caseList" class="case-list"></div>
+      </section>
+      <p class="panel-note" style="margin:14px 2px 0" id="limitations"></p>
+    </section>
+
+    <section id="emptyState" class="empty">
+      <strong>Your report will appear here.</strong><br>
+      Run the evaluator, save its JSON output and open that file here. The demo uses invented example responses, not real model measurements.
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p><strong>Interpret results carefully.</strong> Scores describe only the deterministic checks configured in a benchmark. They do not prove general intelligence, factual accuracy, reasoning quality, fairness or safety.</p>
+    <p>Model names are user-provided labels and are not independently verified. Reports you select are processed locally in this page and are not uploaded by the dashboard.</p>
+    <p><a href="https://github.com/florian437/open-source-ai-evaluation/blob/main/docs/methodology.md">Methodology</a> · <a href="https://github.com/florian437/open-source-ai-evaluation/blob/main/docs/limitations.md">Limitations</a> · <a href="https://github.com/florian437/open-source-ai-evaluation/blob/main/docs/dashboard.md">How to use the dashboard</a></p>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+      var currentReport = null;
+      var byId = function (id) { return document.getElementById(id); };
+
+      function make(tag, className, value) {
+        var item = document.createElement(tag);
+        if (className) item.className = className;
+        if (value !== undefined && value !== null) item.textContent = String(value);
+        return item;
+      }
+
+      function setStatus(message, kind) {
+        var status = byId("status");
+        status.textContent = message;
+        status.className = "status" + (kind ? " " + kind : "");
+      }
+
+      function scoreLabel(value) {
+        return typeof value === "number" && Number.isFinite(value) ? value.toFixed(1) + "%" : "Not scored";
+      }
+
+      function validateReport(report) {
+        if (!report || typeof report !== "object" || Array.isArray(report)) {
+          throw new Error("The selected file is not a JSON report object.");
+        }
+        if (!report.models || typeof report.models !== "object" || Array.isArray(report.models)) {
+          throw new Error("This file is not an evaluator report. Run the evaluator with JSON output first.");
+        }
+        if (!Array.isArray(report.results)) {
+          throw new Error("The report does not contain a results array.");
+        }
+        return report;
+      }
+
+      function renderReport(report) {
+        currentReport = validateReport(report);
+        var models = Object.entries(currentReport.models);
+        var cases = currentReport.results;
+        byId("dashboard").classList.remove("hidden");
+        byId("emptyState").classList.add("hidden");
+        byId("reportTitle").textContent = currentReport.benchmark || "Evaluation report";
+        byId("reportDescription").textContent = currentReport.description || "No report description provided.";
+        byId("modelCount").textContent = models.length;
+        byId("caseCount").textContent = currentReport.case_count !== undefined ? currentReport.case_count : cases.length;
+        byId("caseCountPill").textContent = cases.length + " result records";
+
+        var passed = 0;
+        var total = 0;
+        models.forEach(function (entry) {
+          var summary = entry[1] || {};
+          passed += Number(summary.passed_checks || 0);
+          total += Number(summary.total_checks || 0);
+        });
+        byId("checksPassed").textContent = passed + " / " + total;
+        byId("checksFoot").textContent = total ? (100 * passed / total).toFixed(1) + "% of checks passed across supplied responses" : "No checks were configured";
+
+        renderOverall(models);
+        renderCategories(models);
+        populateCategoryFilter(cases);
+        renderCases();
+        byId("limitations").textContent = currentReport.limitations || "Results cover only the checks configured in this dataset.";
+        setStatus("Report loaded successfully. The file is being processed in this browser.", "success");
+      }
+
+      function renderOverall(models) {
+        var target = byId("overallChart");
+        target.replaceChildren();
+        if (!models.length) {
+          target.appendChild(make("div", "empty", "No model results are available."));
+          return;
+        }
+        models.forEach(function (entry) {
+          var summary = entry[1] || {};
+          var value = summary.score_percent;
+          var row = make("div", "score-row");
+          row.appendChild(make("div", "score-name", entry[0]));
+          var track = make("div", "track");
+          var fill = make("div", "fill");
+          fill.style.width = typeof value === "number" ? Math.max(0, Math.min(100, value)) + "%" : "0%";
+          track.appendChild(fill);
+          row.appendChild(track);
+          row.appendChild(make("div", "score-value", scoreLabel(value)));
+          target.appendChild(row);
+          var detail = make("div", "panel-note", String(summary.passed_cases || 0) + " of " + String(summary.case_count || 0) + " cases passed · " + String(summary.passed_checks || 0) + " of " + String(summary.total_checks || 0) + " checks passed");
+          detail.style.margin = "-9px 0 13px";
+          target.appendChild(detail);
+        });
+      }
+
+      function renderCategories(models) {
+        var table = byId("categoryTable");
+        var head = table.querySelector("thead");
+        var body = table.querySelector("tbody");
+        head.replaceChildren();
+        body.replaceChildren();
+        var categories = [];
+        models.forEach(function (entry) {
+          var cat = (entry[1] && entry[1].categories) || {};
+          Object.keys(cat).forEach(function (name) {
+            if (categories.indexOf(name) === -1) categories.push(name);
+          });
+        });
+        categories.sort();
+        var headerRow = make("tr");
+        headerRow.appendChild(make("th", "", "Category"));
+        models.forEach(function (entry) { headerRow.appendChild(make("th", "", entry[0])); });
+        head.appendChild(headerRow);
+        categories.forEach(function (category) {
+          var row = make("tr");
+          row.appendChild(make("td", "", category));
+          models.forEach(function (entry) {
+            var value = entry[1] && entry[1].categories ? entry[1].categories[category] : null;
+            row.appendChild(make("td", "numeric", value ? scoreLabel(value.score_percent) : "—"));
+          });
+          body.appendChild(row);
+        });
+        if (!categories.length) {
+          var emptyRow = make("tr");
+          emptyRow.appendChild(make("td", "", "No category scores are available."));
+          body.appendChild(emptyRow);
+        }
+      }
+
+      function populateCategoryFilter(cases) {
+        var select = byId("categoryFilter");
+        var selected = select.value;
+        select.replaceChildren();
+        select.appendChild(make("option", "", "All categories"));
+        select.firstChild.value = "";
+        var categories = Array.from(new Set(cases.map(function (item) { return item.category || "general"; }))).sort();
+        categories.forEach(function (category) {
+          var option = make("option", "", category);
+          option.value = category;
+          select.appendChild(option);
+        });
+        select.value = categories.indexOf(selected) !== -1 ? selected : "";
+      }
+
+      function caseHasFailure(item) {
+        var results = Object.values(item.models || {});
+        return results.some(function (result) { return result && result.passed === false; });
+      }
+
+      function matchesFilters(item) {
+        var query = byId("searchInput").value.trim().toLowerCase();
+        var category = byId("categoryFilter").value;
+        var filter = byId("statusFilter").value;
+        var searchable = [item.case_id, item.category, item.description, item.prompt].join(" ").toLowerCase();
+        if (query && searchable.indexOf(query) === -1) return false;
+        if (category && (item.category || "general") !== category) return false;
+        if (filter === "failed" && !caseHasFailure(item)) return false;
+        if (filter === "passed" && caseHasFailure(item)) return false;
+        return true;
+      }
+
+      function renderCases() {
+        var target = byId("caseList");
+        target.replaceChildren();
+        var cases = currentReport ? currentReport.results.filter(matchesFilters) : [];
+        if (!cases.length) {
+          target.appendChild(make("div", "empty", "No cases match these filters."));
+          return;
+        }
+        cases.forEach(function (item, index) {
+          var card = make("article", "case-card");
+          var toggle = make("button", "case-toggle");
+          toggle.type = "button";
+          toggle.setAttribute("aria-expanded", "false");
+          var info = make("div", "");
+          info.appendChild(make("div", "case-title", item.case_id || "Unnamed case"));
+          var summary = Object.entries(item.models || {}).map(function (entry) {
+            var result = entry[1] || {};
+            return entry[0] + ": " + scoreLabel(result.score_percent);
+          }).join(" · ");
+          info.appendChild(make("div", "case-meta", (item.category || "general") + (summary ? " · " + summary : "")));
+          toggle.appendChild(info);
+          toggle.appendChild(make("span", "case-indicator", "＋"));
+          var body = make("div", "case-body");
+          if (item.description) body.appendChild(make("p", "panel-note", item.description));
+          if (item.prompt) body.appendChild(make("blockquote", "prompt", item.prompt));
+
+          Object.entries(item.models || {}).forEach(function (entry) {
+            var modelName = entry[0];
+            var result = entry[1] || {};
+            var detail = make("section", "model-detail");
+            detail.appendChild(make("h3", "", modelName + " · " + scoreLabel(result.score_percent)));
+            (result.checks || []).forEach(function (check) {
+              var row = make("div", "check-row");
+              row.appendChild(make("span", "check-tag " + (check.passed ? "pass" : "fail"), check.passed ? "PASS" : "FAIL"));
+              var description = (check.type || "check") + ": " + (check.detail || "No details provided.");
+              row.appendChild(make("span", "", description));
+              detail.appendChild(row);
+            });
+            if (typeof result.response === "string" && result.response.length) {
+              var response = make("pre", "response", result.response);
+              response.setAttribute("aria-label", "Response text from " + modelName);
+              detail.appendChild(response);
+            }
+            body.appendChild(detail);
+          });
+          if (!Object.keys(item.models || {}).length) body.appendChild(make("p", "panel-note", "No model responses are recorded for this case."));
+          toggle.addEventListener("click", function () {
+            var open = body.classList.toggle("open");
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.lastChild.textContent = open ? "−" : "＋";
+          });
+          card.appendChild(toggle);
+          card.appendChild(body);
+          target.appendChild(card);
+        });
+      }
+
+      byId("fileButton").addEventListener("click", function () { byId("fileInput").click(); });
+      byId("fileInput").addEventListener("change", function (event) {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          try { renderReport(JSON.parse(String(reader.result))); }
+          catch (error) { setStatus(error.message || "Could not read this report.", "error"); }
+        };
+        reader.onerror = function () { setStatus("The selected file could not be read.", "error"); };
+        reader.readAsText(file);
+        event.target.value = "";
+      });
+      byId("demoButton").addEventListener("click", function () {
+        setStatus("Loading the synthetic demonstration report…");
+        fetch("./demo-report.json", { cache: "no-store" })
+          .then(function (response) {
+            if (!response.ok) throw new Error("The demo report is not available yet. Try again after the dashboard deployment finishes, or open your own JSON report.");
+            return response.json();
+          })
+          .then(renderReport)
+          .catch(function (error) { setStatus(error.message || "Could not load the demo report.", "error"); });
+      });
+      ["searchInput", "categoryFilter", "statusFilter"].forEach(function (id) {
+        byId(id).addEventListener(id === "searchInput" ? "input" : "change", renderCases);
+      });
+    }());
+  </script>
+</body>
+</html>
